@@ -21,6 +21,16 @@ A manually run Claude **scheduled task**: following your background, career dire
 
 ---
 
+## Why you need this
+
+When you're job hunting or applying to grad school, the information is spread over dozens of company sites, applicant systems and university pages, each with its own opening dates and required documents. A familiar story: you know a program is a great fit but miss the deadline, or find out in the last week that you still need references and transcripts.
+
+This tool has Claude check regularly, based on your background and goals, for newly posted or soon-closing opportunities, and lists the documents each one needs. Pick the ones you like and the page turns them into a to-do list ordered by deadline, ready to tick off. For openings not yet announced, it tells you roughly when they opened last year so you can prepare early.
+
+For anyone looking for a first job, changing careers, or applying to several programs at once.
+
+---
+
 ## Contents
 
 | | Section | In one line |
@@ -41,6 +51,8 @@ A manually run Claude **scheduled task**: following your background, career dire
 
 ## 1. What's inside
 
+<p align="center"><img src="docs/images/architecture-en.svg" width="720" alt="Architecture: how you, the task and the page connect"></p>
+
 | Part | Files | In one line | UI language |
 | --- | --- | --- | --- |
 | **Search task** | [`skill/`](skill/) | Searches by your settings, writes to the page, and searches more or less deeply by stage | 繁中・English |
@@ -58,37 +70,72 @@ A manually run Claude **scheduled task**: following your background, career dire
 
 ## 3. Install
 
-### 1. Download
+Every step below has a picture. The screenshots show the app's Chinese interface; the red boxes mark what to click. In English the labels read roughly: 排程任務 = **Scheduled tasks**, 新增任務 = **New task**, 立即執行 = **Run now**.
+
+### Step 1: Download
+
+On this repo's page, click the green **Code** button, then **Download ZIP**. Unzip it somewhere you **won't move**, such as Documents.
+
+<p align="center"><img src="docs/images/steps/00-download-zip.png" width="420" alt="GitHub page: click Code, then Download ZIP"></p>
+
+If you use git, you can also:
 
 ```bash
 git clone https://github.com/AcaciaCCC/claude-job-tracker.git
 ```
 
-### 2. Rename the categories
+**You'll see**: a `claude-job-tracker` folder.
 
-Open [`web/job-list.html`](web/job-list.html) and rename the four categories A–D in `CONFIG.categories` at the top (one Chinese and one English name each). The defaults are Graduate programs, Industry jobs, Grad school / PhD, and Other.
+### Step 2: Rename the categories
 
-### 3. Publish the list page
+Open [`web/job-list.html`](web/job-list.html) and rename categories A–D in `CONFIG.categories` at the top (one Chinese and one English name each):
 
-In a conversation in the Claude desktop app, tell Claude:
+```js
+A:{"zh-Hant":"新鮮人計畫",en:"Graduate programs"},
+```
+
+**Note**: when the task asks for categories in step 5, use the same names as here.
+
+### Step 3: Publish the list page
+
+Open the Claude desktop app, start a new conversation, paste this into the prompt box and send it:
 
 ```text
 Publish web/job-list.html as an artifact, declaring the db and user capabilities.
 ```
 
-Note the URL it gives you (`https://claude.ai/artifact/…`). Only you can see the page.
+<p align="center"><img src="docs/images/steps/02-input-publish.png" width="640" alt="The Claude desktop app's prompt box with the publish sentence pasted in (Chinese example)"></p>
+<p align="center"><sub>The picture shows the Chinese version of the sentence for another tool; use the sentence above</sub></p>
 
-### 4. Create the task
+**You'll see**: Claude replies with a `https://claude.ai/artifact/…` URL. Note it down for step 5. Only you can see the page.
+
+### Step 4: Create the task
+
+**Option A: ask Claude** (easiest). Send this in a conversation (replace `<folder>` with the location from step 1):
 
 ```text
-Create a manually run scheduled task from <folder>/skill/locales/en/SKILL.md named "Job search (run manually)".
+Create a scheduled task from <folder>/skill/locales/en/SKILL.md that runs run manually, named "Job search (run manually)".
 ```
 
-You can also add it yourself under “Scheduled” in the left sidebar and paste in the `SKILL.md` content.
+**Option B: do it yourself**. Click **Scheduled tasks** (排程任務) in the left sidebar:
 
-### 5. First run
+<p align="center"><img src="docs/images/steps/01-scheduled-nav.png" width="260" alt="The menu at the top of the left sidebar, with Scheduled tasks boxed in red"></p>
 
-Under “Scheduled”, press “Run now”. The first time, it asks for the list page URL, your time zone, background, career direction, exclusions, what to look for in each category, and each category's current stage, writes your answers into the task, and doesn't ask again.
+Then click **New task** (新增任務) at the top right, give it a name, paste in the whole `SKILL.md`, and choose how often it runs:
+
+<p align="center"><img src="docs/images/steps/03-scheduled-list.png" width="640" alt="The Scheduled tasks page, with the New task button boxed in red"></p>
+
+**You'll see**: the task on the Scheduled tasks page.
+
+### Step 5: First run
+
+Under **Scheduled tasks**, open "Job search (run manually)" and click **Run now** (立即執行) at the top right:
+
+<p align="center"><img src="docs/images/steps/04-run-now.png" width="640" alt="A task page's title bar, with Run now boxed in red"></p>
+
+On the first run it asks for the list page URL, your time zone, background, direction, exclusions, categories A–D and their current stages. Answer each one; it writes your answers back into the task and won't ask again.
+
+**You'll see**: Claude reports the results, and the page from step 3 shows them.
 
 ---
 
@@ -206,4 +253,8 @@ This is a tool the author uses, **not a full-time maintained product**:
 
 ### 2026-11-28
 
-- First release: the job and opening search task and list page, in Traditional Chinese and English; categories, stages and exclusions are now settings you fill in.
+**Docs**
+- Added “Why you need this”, an architecture diagram, and a picture for every install step (real app screenshots).
+
+**First release**
+- the job and opening search task and list page, in Traditional Chinese and English; categories, stages and exclusions are now settings you fill in.
