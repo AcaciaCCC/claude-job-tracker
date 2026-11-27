@@ -1,0 +1,247 @@
+<title>Job list</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* 版面：一欄的待辦清單。上方是狀態分頁與類別篩選，下面是卡片；截止日用數字倒數、文件用勾選清單。 */
+:root{
+  --bg:#f4f6f7; --surface:#ffffff; --fg:#1b2830; --muted:#5b6c76; --line:#d9e1e5;
+  --accent:#1A67F8; --soft:#e8effd;
+  --hard:#c8432f; --soon:#b7791f; --ok:#2f7d55;
+  --A:#1f7f9e; --B:#6a4fb3; --C:#2f7d55; --D:#b05a2a;
+  --font-body:"Noto Sans TC",system-ui,-apple-system,"PingFang TC",sans-serif;
+  --font-num:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11181d; --surface:#1a232a; --fg:#e2eaee; --muted:#93a4ae; --line:#2b3942;
+  --accent:#5b94ff; --soft:#1d2c45; --hard:#f07a66; --soon:#e0aa55; --ok:#62c08e;
+  --A:#5cc3e0; --B:#a68cf0; --C:#62c08e; --D:#e59464; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11181d; --surface:#1a232a; --fg:#e2eaee; --muted:#93a4ae; --line:#2b3942;
+  --accent:#5b94ff; --soft:#1d2c45; --hard:#f07a66; --soon:#e0aa55; --ok:#62c08e;
+  --A:#5cc3e0; --B:#a68cf0; --C:#62c08e; --D:#e59464; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+h1{font-size:26px;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+.meta{font-size:12px;color:var(--muted);font-family:var(--font-num)}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+.stat b{font-family:var(--font-num);font-variant-numeric:tabular-nums;margin-left:4px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;font:inherit;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tab span{font-family:var(--font-num);font-size:12px;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:3px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.list{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.top>div{min-width:0}
+.cat{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--c);border:1px solid var(--c);border-radius:4px;padding:0 6px;margin-right:6px}
+.stars{font-size:12px;color:var(--soon);letter-spacing:1px}
+.warn{font-size:12px;color:var(--soon)}
+.card h3{margin:4px 0 0;font-size:16px;line-height:1.4}
+.card h3 small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.due{text-align:right;flex:none;font-size:12px;color:var(--muted)}
+.due b{display:block;font-family:var(--font-num);font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--fg)}
+.due.hard b{color:var(--hard)} .due.soon b{color:var(--soon)}
+.why{margin:0;font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.docs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.docs label{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
+.docs input{margin-top:4px;accent-color:var(--accent)}
+.docs .done span{color:var(--muted);text-decoration:line-through}
+.docprev{font-size:13px;color:var(--muted)}
+.docprev b{color:var(--fg);font-weight:500}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{appearance:none;font:inherit;font-size:13px;font-weight:500;border-radius:6px;padding:5px 12px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:default}
+a.link{font-size:13px;color:var(--accent);margin-left:auto}
+.note{width:100%;box-sizing:border-box;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);padding:6px 8px;resize:vertical;min-height:34px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:24px 18px;color:var(--muted);font-size:14px}
+.empty strong{color:var(--fg);display:block;margin-bottom:4px}
+.status{font-size:13px;color:var(--muted)}
+@media (max-width:520px){.top{flex-direction:column}.due{text-align:left}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.hrow{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.btn.lang{flex:none;font-family:var(--font-num)}
+.tab b{font-weight:inherit}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="hrow"><h1 data-i="title"></h1><button class="btn lang" id="langBtn" aria-label="切換語言 / Switch language"></button></div>
+    <p class="sub" data-i="sub"></p>
+    <p class="meta" id="meta"></p>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-s="new" aria-selected="true"><b data-i="tNew"></b><span></span></button>
+    <button class="tab" role="tab" data-s="interested" aria-selected="false"><b data-i="tInterested"></b><span></span></button>
+    <button class="tab" role="tab" data-s="applied" aria-selected="false"><b data-i="tApplied"></b><span></span></button>
+    <button class="tab" role="tab" data-s="skip" aria-selected="false"><b data-i="tSkip"></b><span></span></button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <p class="status" id="status" hidden></p>
+  <div class="list" id="list"></div>
+</div>
+
+<script>
+// ─── 設定 / Settings：發布前改這裡 ──────────────────────────────────────
+const CONFIG={
+  // "auto" 跟著瀏覽器語言；也可以填 "zh-Hant" 或 "en" / "auto" follows the browser
+  language:"auto",
+  // 四個類別的名稱，要跟排程設定裡的類別 A–D 一致 / Must match categories A–D in the task's Settings
+  categories:{
+    A:{"zh-Hant":"新鮮人計畫",en:"Graduate programs"},
+    B:{"zh-Hant":"產業職缺",en:"Industry jobs"},
+    C:{"zh-Hant":"研究所／博士",en:"Grad school / PhD"},
+    D:{"zh-Hant":"其他",en:"Other"}
+  }
+};
+// ────────────────────────────────────────────────────────────────────
+
+const STRINGS={
+ "zh-Hant":{
+  title:"職缺檢索清單", lang:"EN",
+  sub:"檢索排程跑出來的職缺和簡章會放在這裡。先在「待挑選」決定有沒有興趣，有興趣的會依截止日排進「準備中」，把要準備的文件一項一項勾掉。",
+  loading:"讀取中…", noDb:"這份清單存在 claude.ai，請登入後在 claude.ai 開啟才看得到內容。", slow:"清單暫時讀不到，可能是網路問題，稍後會自動更新。", noData:"還沒跑過檢索排程。", readFail:"清單讀取失敗，重新開啟頁面試試。", lastRun:"最近檢索：", focus:"這次重點：",
+  tNew:"待挑選", tInterested:"準備中", tApplied:"已投遞", tSkip:"不考慮", all:"全部",
+  empty:{new:["還沒有新的檢索結果","跑一次檢索排程後，結果會出現在這裡。"],interested:["還沒有挑選的項目","在「待挑選」按「有興趣」，就會排進來，照截止日排序。"],applied:["還沒有投遞紀錄","準備完按「已投遞」，會移到這裡。"],skip:["沒有不考慮的項目",""]},
+  dueEst:"預估截止", due:"截止", passed:"已過", today:"今天", daysAfter:"天後", sp:"", rolling:"滾動收件",
+  stars:"相關度", unverified:"⚠️ 未經官網確認", start:"開始：", found:"找到：",
+  noDocs:"沒有列出要準備的文件", toPrep:"要準備：", notePh:"備註（例如要找誰寫推薦信）",
+  aInterested:"有興趣", aSkip:"不考慮", aApplied:"已投遞", aBackNew:"移回待挑選", aBackPrep:"移回準備中", appliedOn:"投遞於 ", official:"官方頁面 ↗",
+  stNew:"待挑選", stPrep:"準備中", stApplied:"已投遞", stDue:"最近截止", days:n=>`${n} 天`,
+  readOnly:"你只有檢視權限，不能修改這份清單。", notSaved:"沒有存到，請再試一次。", sep:"、"
+ },
+ en:{
+  title:"Job list", lang:"中",
+  sub:"Jobs and openings found by the search task show up here. Decide under “To pick” whether they interest you; the ones you like move to “Preparing”, sorted by deadline, where you tick off the documents one by one.",
+  loading:"Loading…", noDb:"This list lives on claude.ai. Sign in and open it on claude.ai to see it.", slow:"Can't reach the list right now, maybe a network problem. It will update by itself.", noData:"The search task hasn't run yet.", readFail:"Couldn't load the list. Try reopening the page.", lastRun:"Last search: ", focus:"focus: ",
+  tNew:"To pick", tInterested:"Preparing", tApplied:"Applied", tSkip:"Skipped", all:"All",
+  empty:{new:["No new results yet","Run the search task and the results show up here."],interested:["Nothing picked yet","Press “Interested” under “To pick” and it's sorted in here by deadline."],applied:["Nothing applied to yet","Press “Applied” when you've sent it, and it moves here."],skip:["Nothing skipped",""]},
+  dueEst:"est. deadline", due:"deadline", passed:"passed", today:"today", daysAfter:" days to ", sp:" ", rolling:"Rolling",
+  stars:"Fit", unverified:"⚠️ Not confirmed on the official site", start:"Starts: ", found:"Found: ",
+  noDocs:"No documents listed", toPrep:"To prepare: ", notePh:"Notes (e.g. who to ask for a reference)",
+  aInterested:"Interested", aSkip:"Skip", aApplied:"Applied", aBackNew:"Back to pick", aBackPrep:"Back to preparing", appliedOn:"Applied on ", official:"Official page ↗",
+  stNew:"To pick", stPrep:"Preparing", stApplied:"Applied", stDue:"Next deadline", days:n=>`${n} day${n===1?"":"s"}`,
+  readOnly:"You can only view this list.", notSaved:"Not saved. Please try again.", sep:", "
+ }
+};
+const LS="job-list-lang";
+let LANG=(()=>{try{const s=localStorage.getItem(LS);if(s==="zh-Hant"||s==="en")return s}catch{}
+  return CONFIG.language==="zh-Hant"||CONFIG.language==="en"?CONFIG.language:(/^zh/i.test(navigator.language||"")?"zh-Hant":"en")})();
+let T=STRINGS[LANG];
+const catName=k=>{const c=CONFIG.categories[k];return c?(c[LANG]||c["zh-Hant"]||k):k};
+
+let rows=[], meta=null, tab="new", cat="all", db=null, canWrite=true, metaState="loading";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function applyStatic(){
+  document.documentElement.lang=LANG;document.title=T.title;
+  document.querySelectorAll("[data-i]").forEach(el=>{const v=T[el.dataset.i];if(typeof v==="string")el.textContent=v});
+  $("langBtn").textContent=T.lang;
+}
+function todayL(){const d=new Date();return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))}
+function daysLeft(iso){if(!iso)return null;const [y,m,d]=iso.split("-").map(Number);return Math.round((Date.UTC(y,m-1,d)-todayL())/864e5)}
+const md=iso=>{const [,m,d]=iso.split("-").map(Number);return `${m}/${d}`};
+function renderMeta(){
+  if(metaState==="run"&&meta){$("meta").textContent=`${T.lastRun}${meta.lastRun||"—"}${meta.focus?"｜"+T.focus+meta.focus:""}`;return}
+  $("meta").textContent={loading:T.loading,noDb:T.noDb,slow:T.slow,noData:T.noData,readFail:T.readFail}[metaState]||"";
+}
+function dueHtml(r){
+  if(r.deadline){const n=daysLeft(r.deadline);const cls=n<=7?"hard":n<=21?"soon":"";
+    const kind=r.deadlineKind==="est"?T.dueEst:T.due;
+    return `<div class="due ${cls}"><b>${n<0?T.passed:n===0?T.today:n}</b>${n>0?T.daysAfter:T.sp}${kind} ${md(r.deadline)}</div>`}
+  return `<div class="due"><b>—</b>${esc(r.deadlineNote||T.rolling)}</div>`}
+function card(r){
+  const docs=Array.isArray(r.docs)?r.docs:[];const ck=r.checked||{};const dis=canWrite?"":"disabled";
+  const done=docs.filter((_,i)=>ck["d"+i]).length;
+  const stars=r.verified&&r.stars?`<span class="stars" title="${T.stars}">${"★".repeat(r.stars)}</span>`:"";
+  const warn=r.verified?"":`<span class="warn">${T.unverified}${r.source?"（"+esc(r.source)+"）":""}</span>`;
+  const facts=[r.location,r.start&&(T.start+r.start),r.salary,r.facts,r.found&&(T.found+r.found)].filter(Boolean).map(esc).map(x=>`<span>${x}</span>`).join("");
+  let body="";
+  if(r.status==="interested"){
+    body=`<div class="prog" aria-hidden="true"><i style="width:${docs.length?done/docs.length*100:0}%"></i></div>
+    <ul class="docs">${docs.map((d,i)=>`<li class="${ck["d"+i]?"done":""}"><label><input type="checkbox" id="ck-${esc(r.id)}-${i}" data-id="${esc(r.id)}" data-i="${i}" ${ck["d"+i]?"checked":""} ${dis}><span>${esc(d)}</span></label></li>`).join("")||`<li class="docprev">${T.noDocs}</li>`}</ul>
+    <textarea class="note" id="note-${esc(r.id)}" data-id="${esc(r.id)}" placeholder="${esc(T.notePh)}" ${dis}>${esc(r.note||"")}</textarea>`;
+  }else if(docs.length){
+    body=`<p class="docprev"><b>${T.toPrep}</b>${docs.map(esc).join(T.sep)}</p>`;
+  }
+  const A={new:[["interested",T.aInterested,"pri"],["skip",T.aSkip,""]],
+           interested:[["applied",T.aApplied,"pri"],["new",T.aBackNew,""]],
+           applied:[["interested",T.aBackPrep,""]],
+           skip:[["new",T.aBackNew,""]]}[r.status]||[];
+  const acts=A.map(([s,l,c])=>`<button class="btn ${c}" data-id="${esc(r.id)}" data-to="${s}" ${dis}>${l}</button>`).join("");
+  const k=CONFIG.categories[r.cat]?r.cat:"A";
+  return `<article class="card" style="--c:var(--${k})">
+    <div class="top"><div><span class="cat">${esc(catName(r.cat))}</span>${stars}${warn}
+      <h3>${esc(r.title)}<small>${esc(r.org)}</small></h3></div>${dueHtml(r)}</div>
+    ${r.why?`<p class="why">${esc(r.why)}</p>`:""}
+    ${facts?`<div class="facts">${facts}</div>`:""}
+    ${body}
+    <div class="acts">${acts}${r.status==="applied"&&r.appliedAt?`<span class="meta">${T.appliedOn}${esc(r.appliedAt)}</span>`:""}${r.url?`<a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">${T.official}</a>`:""}</div>
+  </article>`}
+function render(){
+  const st=s=>rows.filter(r=>(r.status||"new")===s);
+  document.querySelectorAll(".tab").forEach(b=>{b.setAttribute("aria-selected",b.dataset.s===tab);b.querySelector("span").textContent=st(b.dataset.s).length||""});
+  const prep=st("interested").filter(r=>r.deadline).map(r=>daysLeft(r.deadline)).filter(n=>n>=0);
+  $("stats").innerHTML=[[T.stNew,st("new").length],[T.stPrep,st("interested").length],[T.stApplied,st("applied").length],[T.stDue,prep.length?T.days(Math.min(...prep)):"—"]]
+    .map(([l,v])=>`<span class="stat">${l}<b>${v}</b></span>`).join("");
+  const counts={};rows.forEach(r=>{if((r.status||"new")===tab)counts[r.cat]=(counts[r.cat]||0)+1});
+  $("chips").innerHTML=[["all",T.all],...Object.keys(CONFIG.categories).map(k=>[k,catName(k)])].map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${esc(l)}${k!=="all"&&counts[k]?" "+counts[k]:""}</button>`).join("");
+  let list=st(tab).filter(r=>cat==="all"||r.cat===cat);
+  list.sort((a,b)=>{const da=a.deadline?daysLeft(a.deadline):1e4,dbb=b.deadline?daysLeft(b.deadline):1e4;
+    if(tab==="new"&&(b.stars||0)!==(a.stars||0)&&da>21&&dbb>21)return (b.stars||0)-(a.stars||0);return da-dbb});
+  renderMeta();
+  if(!list.length){const [h,p]=T.empty[tab];$("list").innerHTML=`<div class="empty"><strong>${h}</strong>${p}</div>`;return}
+  $("list").innerHTML=list.map(card).join("");
+}
+async function write(id,data){
+  if(!db)return;
+  try{await db.collection("opps").doc(id).update(data);showStatus("")}
+  catch(e){if(e&&e.code==="invalid_argument"){canWrite=false;render();showStatus(T.readOnly)}else showStatus(T.notSaved)}
+}
+function showStatus(t){const s=$("status");s.textContent=t;s.hidden=!t}
+
+document.addEventListener("click",e=>{
+  if(e.target.closest("#langBtn")){LANG=LANG==="en"?"zh-Hant":"en";T=STRINGS[LANG];try{localStorage.setItem(LS,LANG)}catch{}applyStatic();render();return}
+  const t=e.target.closest(".tab");if(t){tab=t.dataset.s;cat="all";render();return}
+  const c=e.target.closest(".chip");if(c){cat=c.dataset.c;render();return}
+  const b=e.target.closest("button[data-to]");if(b){const to=b.dataset.to;const d={status:to};
+    if(to==="applied")d.appliedAt=todayL().toISOString().slice(0,10);
+    const r=rows.find(x=>x.id===b.dataset.id);if(r)Object.assign(r,d);render();write(b.dataset.id,d)}
+});
+document.addEventListener("change",e=>{
+  const i=e.target.closest("input[data-i]");if(!i)return;const r=rows.find(x=>x.id===i.dataset.id);if(!r)return;
+  r.checked={...(r.checked||{}),["d"+i.dataset.i]:i.checked};render();write(r.id,{checked:{["d"+i.dataset.i]:i.checked}});
+});
+document.addEventListener("focusout",e=>{
+  const n=e.target.closest("textarea.note");if(!n)return;const r=rows.find(x=>x.id===n.dataset.id);if(!r||(r.note||"")===n.value)return;
+  r.note=n.value;write(r.id,{note:n.value});
+});
+
+applyStatic();render();
+(async()=>{
+  db=await window.claude?.use?.("db");
+  if(!db){metaState="noDb";renderMeta();return}
+  try{const u=await claude.use("user");const w=u&&await u.can("data.write");if(w===false)canWrite=false}catch{}
+  const timer=setTimeout(()=>{if(metaState==="loading"){metaState="slow";renderMeta()}},10000);
+  db.collection("opps").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);
+    rows=s.docs.map(d=>({id:d.id,...d.data(),status:d.data().status||"new"}));
+    if(metaState!=="run")metaState=rows.length?"":"noData";
+    if(document.activeElement&&document.activeElement.matches("textarea.note"))return;render()},
+    ()=>{clearTimeout(timer);metaState="readFail";renderMeta()});
+  db.doc("meta/run").onSnapshot(s=>{if(!s.exists)return;meta=s.data();metaState="run";renderMeta()},()=>{});
+})();
+</script>
